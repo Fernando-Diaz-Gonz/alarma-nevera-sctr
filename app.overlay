@@ -1,0 +1,32 @@
+/* Pines del proyecto. El LED es el integrado en la Pico (alias led0, GP25). */
+#include <zephyr/dt-bindings/adc/adc.h>
+#include <zephyr/dt-bindings/gpio/gpio.h>
+
+/ {
+	zephyr,user {
+		/* Salida analógica del sensor GP2Y0A21 en GP26 (ADC0) */
+		io-channels = <&adc 0>;
+		/* Mando del zumbador, activo alto (montaje en specs/02-hardware.md) */
+		buzzer-gpios = <&gpio0 15 GPIO_ACTIVE_HIGH>;
+	};
+};
+
+&adc {
+	#address-cells = <1>;
+	#size-cells = <0>;
+
+	channel@0 {
+		reg = <0>;
+		zephyr,gain = "ADC_GAIN_1";
+		zephyr,reference = "ADC_REF_INTERNAL";
+		zephyr,acquisition-time = <ADC_ACQ_TIME_DEFAULT>;
+		zephyr,resolution = <12>;
+	};
+};
+
+/* Con el cable del sensor suelto se leen 0 V, es decir, puerta abierta */
+&adc_default {
+	group1 {
+		bias-pull-down;
+	};
+};
